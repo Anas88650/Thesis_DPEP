@@ -1,0 +1,2757 @@
+-------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  c:\Users\anasa\Desktop\Thesis_DPEP\results/01_explore_data.log
+  log type:  text
+ opened on:  10 Feb 2026, 02:17:51
+
+. 
+. /*===========================================================================
+> ===
+> PART 1: EXPLORE NFHS-4 BIRTH RECODE DATA
+> =============================================================================
+> =*/
+. 
+. di _n(3) "{hline 80}"
+
+
+
+-------------------------------------------------------------------------------
+> -
+
+. di "EXPLORING NFHS-4 BIRTH RECODE DATA"
+EXPLORING NFHS-4 BIRTH RECODE DATA
+
+. di "{hline 80}" _n
+-------------------------------------------------------------------------------
+> -
+
+
+. 
+. use "data/IABR74DT/IABR74FL.DTA", clear
+
+. 
+. * Basic info
+. describe, short
+
+Contains data from data/IABR74DT/IABR74FL.DTA
+ Observations:     1,315,617                  
+    Variables:         1,340                  
+Sorted by: 
+
+. di _n "Total observations: " _N
+
+Total observations: 1315617
+
+. 
+. * Check district identifiers
+. di _n(2) "{hline 60}"
+
+
+------------------------------------------------------------
+
+. di "DISTRICT IDENTIFIER VARIABLES:"
+DISTRICT IDENTIFIER VARIABLES:
+
+. di "{hline 60}"
+------------------------------------------------------------
+
+. 
+. * Look for district-related variables
+. lookfor district
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+sdistri         int     %8.0g      SDISTRI    district
+
+. lookfor state
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+v024            byte    %8.0g      V024       state
+v101            byte    %8.0g      V101       state
+v452c           byte    %8.0g      V452C      read consent statement -
+                                                hemoglobin
+v473a           byte    %8.0g      V473A      read consent statement - hiv
+v481a           byte    %8.0g      V481A      health insurance type: employees
+                                                state insurance scheme (esis)
+v481c           byte    %8.0g      V481C      health insurance type: state
+                                                health insurance scheme
+hw52            byte    %8.0g      HW52       read consent statement -
+                                                hemoglobin
+ssmod           byte    %8.0g      SSMOD    * selected for 'state' module; i.e.
+                                                hiv knowledge, sexual history,
+                                                women's work mo
+sd005           long    %12.0g                state weight for domestic
+                                                violence (6 decimals)
+s190s           byte    %8.0g      S190S      wealth index within state
+s190us          byte    %8.0g      S190US     wealth index - urban within state
+s190rs          byte    %8.0g      S190RS     wealth index - rural within state
+sv005           long    %12.0g                state women's sample weight (6
+                                                decimals)
+
+. lookfor sdistrict
+
+. lookfor v024
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+v024            byte    %8.0g      V024       state
+
+. 
+. * Check what district variables exist and their labels
+. ds v0*, alpha
+v000   v004   v008   v012   v016   v019a  v023   v027   v031   v042
+v001   v005   v009   v013   v017   v020   v024   v028   v032   v044
+v002   v006   v010   v014   v018   v021   v025   v029   v034
+v003   v007   v011   v015   v019   v022   v026   v030   v040
+
+. foreach var of varlist v0* {
+  2.     local lab : variable label `var'
+  3.     if regexm("`lab'", "[Dd]istrict") | regexm("`lab'", "[Ss]tate") {
+  4.         di "`var': `lab'"
+  5.     }
+  6. }
+v024: state
+
+. 
+. * Count unique districts and states
+. cap confirm variable v024
+
+. if !_rc {
+.     di _n "Variable v024 (typically district):"
+
+Variable v024 (typically district):
+.     codebook v024, compact
+
+Variable       Obs Unique      Mean  Min  Max  Label
+-------------------------------------------------------------------------------
+v024       1315617     36  20.33624    1   36  state
+-------------------------------------------------------------------------------
+.     tab v024, m
+
+                      state |      Freq.     Percent        Cum.
+----------------------------+-----------------------------------
+andaman and nicobar islands |      3,832        0.29        0.29
+             andhra pradesh |     18,311        1.39        1.68
+          arunachal pradesh |     26,936        2.05        3.73
+                      assam |     51,952        3.95        7.68
+                      bihar |    109,109        8.29       15.97
+                 chandigarh |      1,184        0.09       16.06
+               chhattisgarh |     46,066        3.50       19.56
+     dadra and nagar haveli |      1,390        0.11       19.67
+              daman and diu |      2,090        0.16       19.83
+                        goa |      2,187        0.17       19.99
+                    gujarat |     40,958        3.11       23.11
+                    haryana |     38,119        2.90       26.01
+           himachal pradesh |     16,872        1.28       27.29
+          jammu and kashmir |     40,169        3.05       30.34
+                  jharkhand |     59,047        4.49       34.83
+                  karnataka |     42,930        3.26       38.09
+                     kerala |     15,213        1.16       39.25
+                lakshadweep |      1,587        0.12       39.37
+             madhya pradesh |    130,002        9.88       49.25
+                maharashtra |     51,134        3.89       53.14
+                    manipur |     23,573        1.79       54.93
+                  meghalaya |     18,784        1.43       56.36
+                    mizoram |     22,379        1.70       58.06
+                   nagaland |     21,913        1.67       59.72
+                      delhi |      9,281        0.71       60.43
+                     odisha |     57,826        4.40       64.82
+                 puducherry |      5,696        0.43       65.26
+                     punjab |     30,005        2.28       67.54
+                  rajasthan |     83,541        6.35       73.89
+                     sikkim |      6,841        0.52       74.41
+                 tamil nadu |     43,432        3.30       77.71
+                    tripura |      7,374        0.56       78.27
+              uttar pradesh |    209,590       15.93       94.20
+                uttarakhand |     32,386        2.46       96.66
+                west bengal |     30,344        2.31       98.97
+                  telangana |     13,564        1.03      100.00
+----------------------------+-----------------------------------
+                      Total |  1,315,617      100.00
+. }
+
+. 
+. cap confirm variable sdist
+
+. if !_rc {
+.     di _n "Variable sdist (district):"
+
+Variable sdist (district):
+.     codebook sdist, compact
+
+Variable       Obs Unique      Mean  Min  Max  Label
+-------------------------------------------------------------------------------
+sdistri    1315617    640  297.2562    1  640  district
+-------------------------------------------------------------------------------
+. }
+
+. 
+. cap confirm variable sstate
+
+. if !_rc {
+.     di _n "Variable sstate (state):"
+.     codebook sstate, compact
+. }
+
+. 
+. * Get district and state names if they exist
+. cap decode v024, gen(district_name_nfhs)
+
+. cap decode sdist, gen(district_name_nfhs2)
+
+. cap decode sstate, gen(state_name_nfhs)
+
+. 
+. * List first 20 districts
+. di _n(2) "{hline 60}"
+
+
+------------------------------------------------------------
+
+. di "SAMPLE OF DISTRICT NAMES IN NFHS-4:"
+SAMPLE OF DISTRICT NAMES IN NFHS-4:
+
+. di "{hline 60}"
+------------------------------------------------------------
+
+. preserve
+
+.     cap keep if !mi(district_name_nfhs)
+
+.     cap bysort district_name_nfhs: keep if _n==1
+
+.     cap list district_name_nfhs state_name_nfhs in 1/20, clean noobs
+
+. restore
+
+. 
+. * Count unique districts
+. preserve
+
+.     cap keep if !mi(district_name_nfhs)
+
+.     cap bysort district_name_nfhs: keep if _n==1
+
+.     cap count
+
+.     di _n "Total unique districts in NFHS-4: " r(N)
+
+Total unique districts in NFHS-4: 36
+
+. restore
+
+. 
+. /*===========================================================================
+> ===
+> PART 2: EXPLORE CENSUS 1991 DATA
+> =============================================================================
+> =*/
+. 
+. di _n(3) "{hline 80}"
+
+
+
+-------------------------------------------------------------------------------
+> -
+
+. di "EXPLORING CENSUS 1991 DATA"
+EXPLORING CENSUS 1991 DATA
+
+. di "{hline 80}" _n
+-------------------------------------------------------------------------------
+> -
+
+
+. 
+. use "data/pca_census91_st_dist.dta", clear
+(Primary Census Abstract: District Level (Census 1991))
+
+. 
+. * Basic info
+. describe, short
+
+Contains data from data/pca_census91_st_dist.dta
+ Observations:           483                  Primary Census Abstract:
+                                                District Level (Census 1991)
+    Variables:           124                  1 May 2014 14:08
+Sorted by: code91
+
+. di _n "Total observations (districts): " _N
+
+Total observations (districts): 483
+
+. 
+. * Look at all variables
+. describe
+
+Contains data from data/pca_census91_st_dist.dta
+ Observations:           483                  Primary Census Abstract:
+                                                District Level (Census 1991)
+    Variables:           124                  1 May 2014 14:08
+-------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+st_code91       str2    %9s                   State Code (Census91)
+dist_code91     str2    %9s                   District Code (Census91)
+code91          str4    %9s                   Unique Code that combines State &
+                                                District Code (Census91)
+dtname          str25   %25s                  Name of State/District (Census91)
+area_r91        float   %9.0g                 Area(Census91) : Rural
+res_house_r91   long    %12.0g                No. of occupied resid.
+                                                Houses(Census91) : Rural
+households_r91  long    %12.0g                No. of Households(Census91) :
+                                                Rural
+t_popln_r91     long    %12.0g                Total population(Census91) :
+                                                Rural
+t_m_popln_r91   long    %12.0g                Total male population(Census91) :
+                                                Rural
+t_f_popln_r91   long    %12.0g                Total female population(Census91)
+                                                : Rural
+popln_m6_r91    long    %12.0g                Male population below age
+                                                7(Census91) : Rural
+popln_f6_r91    long    %12.0g                Female population below age
+                                                7(Census91) : Rural
+m_sc_r91        long    %12.0g                Male SC population(Census91) :
+                                                Rural
+f_sc_r91        long    %12.0g                Female SC population(Census91) :
+                                                Rural
+m_st_r91        long    %12.0g                Male ST population(Census91) :
+                                                Rural
+f_st_r91        long    %12.0g                Female ST population(Census91) :
+                                                Rural
+m_literate_r91  long    %12.0g                Male literates(Census91) : Rural
+f_literate_r91  long    %12.0g                Female literates(Census91) :
+                                                Rural
+t_m_worker_r91  long    %12.0g                Total main workers-
+                                                Male(Census91) : Rural
+t_f_worker_r91  long    %12.0g                Total main workers-
+                                                Female(Census91) : Rural
+m_indcat1_r91   long    %12.0g                Cultivators- Male(Census91) :
+                                                Rural
+f_indcat1_r91   long    %12.0g                Cultivators- Female(Census91) :
+                                                Rural
+m_indcat2_r91   long    %12.0g                Agri labourers- Male(Census91) :
+                                                Rural
+f_indcat2_r91   long    %12.0g                Agri labourers- Female(Census91)
+                                                : Rural
+m_indcat3_r91   long    %12.0g                Livestock etc- Male(Census91) :
+                                                Rural
+f_indcat3_r91   long    %12.0g                Livestock etc- Female(Census91) :
+                                                Rural
+m_indcat4_r91   long    %12.0g                Mining etc- Male(Census91) :
+                                                Rural
+f_indcat4_r91   long    %12.0g                Mining etc- Female(Census91) :
+                                                Rural
+m_indcat5a_r91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Male(Census91) : Rural
+f_indcat5a_r91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Female(Census91) : Rural
+m_indcat5b_r91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Male(Census91) :
+                                                Rural
+f_indcat5b_r91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Rural
+m_indcat6_r91   long    %12.0g                Construction workers-
+                                                Male(Census91) : Rural
+f_indcat6_r91   long    %8.0g                 Construction workers-
+                                                Female(Census91) : Rural
+m_indcat7_r91   long    %12.0g                Trade & Commerce- Male(Census91)
+                                                : Rural
+f_indcat7_r91   long    %12.0g                Trade & Commerce-
+                                                Female(Census91) : Rural
+m_indcat8_r91   long    %12.0g                Trans. Storage & Comm-
+                                                Male(Census91) : Rural
+f_indcat8_r91   long    %8.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Rural
+m_indcat9_r91   long    %12.0g                Other services- Male(Census91) :
+                                                Rural
+f_indcat9_r91   long    %12.0g                Other services- Female(Census91)
+                                                : Rural
+m_marginal_r91  long    %12.0g                Marginal workers- Male(Census91)
+                                                : Rural
+f_marginal_r91  long    %12.0g                Marginal workers-
+                                                Female(Census91) : Rural
+m_non_work_r91  long    %12.0g                Non workers- Male(Census91) :
+                                                Rural
+f_non_work_r91  long    %12.0g                Non workers- Female(Census91) :
+                                                Rural
+area_u91        float   %9.0g                 Area(Census91) : Urban
+res_house_u91   long    %12.0g                No. of occupied resid.
+                                                Houses(Census91) : Urban
+households_u91  long    %12.0g                No. of Households(Census91) :
+                                                Urban
+t_popln_u91     long    %12.0g                Total population(Census91) :
+                                                Urban
+t_m_popln_u91   long    %12.0g                Total male population(Census91) :
+                                                Urban
+t_f_popln_u91   long    %12.0g                Total female population(Census91)
+                                                : Urban
+popln_m6_u91    long    %12.0g                Male population below age
+                                                7(Census91) : Urban
+popln_f6_u91    long    %12.0g                Female population below age
+                                                7(Census91) : Urban
+m_sc_u91        long    %12.0g                Male SC population(Census91) :
+                                                Urban
+f_sc_u91        long    %12.0g                Female SC population(Census91) :
+                                                Urban
+m_st_u91        long    %12.0g                Male ST population(Census91) :
+                                                Urban
+f_st_u91        long    %12.0g                Female ST population(Census91) :
+                                                Urban
+m_literate_u91  long    %12.0g                Male literates(Census91) : Urban
+f_literate_u91  long    %12.0g                Female literates(Census91) :
+                                                Urban
+t_m_worker_u91  long    %12.0g                Total main workers-
+                                                Male(Census91) : Urban
+t_f_worker_u91  long    %12.0g                Total main workers-
+                                                Female(Census91) : Urban
+m_indcat1_u91   long    %12.0g                Cultivators- Male(Census91) :
+                                                Urban
+f_indcat1_u91   long    %12.0g                Cultivators- Female(Census91) :
+                                                Urban
+m_indcat2_u91   long    %12.0g                Agri labourers- Male(Census91) :
+                                                Urban
+f_indcat2_u91   long    %12.0g                Agri labourers- Female(Census91)
+                                                : Urban
+m_indcat3_u91   long    %12.0g                Livestock etc- Male(Census91) :
+                                                Urban
+f_indcat3_u91   long    %12.0g                Livestock etc- Female(Census91) :
+                                                Urban
+m_indcat4_u91   long    %12.0g                Mining etc- Male(Census91) :
+                                                Urban
+f_indcat4_u91   long    %12.0g                Mining etc- Female(Census91) :
+                                                Urban
+m_indcat5a_u91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Male(Census91) : Urban
+f_indcat5a_u91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Female(Census91) : Urban
+m_indcat5b_u91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Male(Census91) :
+                                                Urban
+f_indcat5b_u91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Urban
+m_indcat6_u91   long    %12.0g                Construction workers-
+                                                Male(Census91) : Urban
+f_indcat6_u91   long    %8.0g                 Construction workers-
+                                                Female(Census91) : Urban
+m_indcat7_u91   long    %12.0g                Trade & Commerce- Male(Census91)
+                                                : Urban
+f_indcat7_u91   long    %12.0g                Trade & Commerce-
+                                                Female(Census91) : Urban
+m_indcat8_u91   long    %12.0g                Trans. Storage & Comm-
+                                                Male(Census91) : Urban
+f_indcat8_u91   long    %8.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Urban
+m_indcat9_u91   long    %12.0g                Other services- Male(Census91) :
+                                                Urban
+f_indcat9_u91   long    %12.0g                Other services- Female(Census91)
+                                                : Urban
+m_marginal_u91  long    %12.0g                Marginal workers- Male(Census91)
+                                                : Urban
+f_marginal_u91  long    %12.0g                Marginal workers-
+                                                Female(Census91) : Urban
+m_non_work_u91  long    %12.0g                Non workers- Male(Census91) :
+                                                Urban
+f_non_work_u91  long    %12.0g                Non workers- Female(Census91) :
+                                                Urban
+area_t91        float   %9.0g                 Area(Census91) : Total
+res_house_t91   float   %9.0g                 No. of occupied resid.
+                                                Houses(Census91) : Total
+households_t91  float   %9.0g                 No. of Households(Census91) :
+                                                Total
+t_popln_t91     float   %9.0g                 Total population(Census91) :
+                                                Total
+t_m_popln_t91   float   %9.0g                 Total male population(Census91) :
+                                                Total
+t_f_popln_t91   float   %9.0g                 Total female population(Census91)
+                                                : Total
+popln_m6_t91    float   %9.0g                 Male population below age
+                                                7(Census91) : Total
+popln_f6_t91    float   %9.0g                 Female population below age
+                                                7(Census91) : Total
+m_sc_t91        float   %9.0g                 Male SC population(Census91) :
+                                                Total
+f_sc_t91        float   %9.0g                 Female SC population(Census91) :
+                                                Total
+m_st_t91        float   %9.0g                 Male ST population(Census91) :
+                                                Total
+f_st_t91        float   %9.0g                 Female ST population(Census91) :
+                                                Total
+m_literate_t91  float   %9.0g                 Male literates(Census91) : Total
+f_literate_t91  float   %9.0g                 Female literates(Census91) :
+                                                Total
+t_m_worker_t91  float   %9.0g                 Total main workers-
+                                                Male(Census91) : Total
+t_f_worker_t91  float   %9.0g                 Total main workers-
+                                                Female(Census91) : Total
+m_indcat1_t91   float   %9.0g                 Cultivators- Male(Census91) :
+                                                Total
+f_indcat1_t91   float   %9.0g                 Cultivators- Female(Census91) :
+                                                Total
+m_indcat2_t91   float   %9.0g                 Agri labourers- Male(Census91) :
+                                                Total
+f_indcat2_t91   float   %9.0g                 Agri labourers- Female(Census91)
+                                                : Total
+m_indcat3_t91   float   %9.0g                 Livestock etc- Male(Census91) :
+                                                Total
+f_indcat3_t91   float   %9.0g                 Livestock etc- Female(Census91) :
+                                                Total
+m_indcat4_t91   float   %9.0g                 Mining etc- Male(Census91) :
+                                                Total
+f_indcat4_t91   float   %9.0g                 Mining etc- Female(Census91) :
+                                                Total
+m_indcat5a_t91  float   %9.0g                 Manufacturing etc in HH Industry-
+                                                Male(Census91) : Total
+f_indcat5a_t91  float   %9.0g                 Manufacturing etc in HH Industry-
+                                                Female(Census91) : Total
+m_indcat5b_t91  float   %9.0g                 Manufacturing etc in other than
+                                                HH Industry- Male(Census91) :
+                                                Total
+f_indcat5b_t91  float   %9.0g                 Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Total
+m_indcat6_t91   float   %9.0g                 Construction workers-
+                                                Male(Census91) : Total
+f_indcat6_t91   float   %9.0g                 Construction workers-
+                                                Female(Census91) : Total
+m_indcat7_t91   float   %9.0g                 Trade & Commerce- Male(Census91)
+                                                : Total
+f_indcat7_t91   float   %9.0g                 Trade & Commerce-
+                                                Female(Census91) : Total
+m_indcat8_t91   float   %9.0g                 Trans. Storage & Comm-
+                                                Male(Census91) : Total
+f_indcat8_t91   float   %9.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Total
+m_indcat9_t91   float   %9.0g                 Other services- Male(Census91) :
+                                                Total
+f_indcat9_t91   float   %9.0g                 Other services- Female(Census91)
+                                                : Total
+m_marginal_t91  float   %9.0g                 Marginal workers- Male(Census91)
+                                                : Total
+f_marginal_t91  float   %9.0g                 Marginal workers-
+                                                Female(Census91) : Total
+m_non_work_t91  float   %9.0g                 Non workers- Male(Census91) :
+                                                Total
+f_non_work_t91  float   %9.0g                 Non workers- Female(Census91) :
+                                                Total
+-------------------------------------------------------------------------------
+Sorted by: code91
+
+. 
+. * Check for literacy variables
+. di _n(2) "{hline 60}"
+
+
+------------------------------------------------------------
+
+. di "LOOKING FOR LITERACY VARIABLES:"
+LOOKING FOR LITERACY VARIABLES:
+
+. di "{hline 60}"
+------------------------------------------------------------
+
+. lookfor literacy
+
+. lookfor female
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+t_f_popln_r91   long    %12.0g                Total female population(Census91)
+                                                : Rural
+popln_f6_r91    long    %12.0g                Female population below age
+                                                7(Census91) : Rural
+f_sc_r91        long    %12.0g                Female SC population(Census91) :
+                                                Rural
+f_st_r91        long    %12.0g                Female ST population(Census91) :
+                                                Rural
+f_literate_r91  long    %12.0g                Female literates(Census91) :
+                                                Rural
+t_f_worker_r91  long    %12.0g                Total main workers-
+                                                Female(Census91) : Rural
+f_indcat1_r91   long    %12.0g                Cultivators- Female(Census91) :
+                                                Rural
+f_indcat2_r91   long    %12.0g                Agri labourers- Female(Census91)
+                                                : Rural
+f_indcat3_r91   long    %12.0g                Livestock etc- Female(Census91) :
+                                                Rural
+f_indcat4_r91   long    %12.0g                Mining etc- Female(Census91) :
+                                                Rural
+f_indcat5a_r91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Female(Census91) : Rural
+f_indcat5b_r91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Rural
+f_indcat6_r91   long    %8.0g                 Construction workers-
+                                                Female(Census91) : Rural
+f_indcat7_r91   long    %12.0g                Trade & Commerce-
+                                                Female(Census91) : Rural
+f_indcat8_r91   long    %8.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Rural
+f_indcat9_r91   long    %12.0g                Other services- Female(Census91)
+                                                : Rural
+f_marginal_r91  long    %12.0g                Marginal workers-
+                                                Female(Census91) : Rural
+f_non_work_r91  long    %12.0g                Non workers- Female(Census91) :
+                                                Rural
+t_f_popln_u91   long    %12.0g                Total female population(Census91)
+                                                : Urban
+popln_f6_u91    long    %12.0g                Female population below age
+                                                7(Census91) : Urban
+f_sc_u91        long    %12.0g                Female SC population(Census91) :
+                                                Urban
+f_st_u91        long    %12.0g                Female ST population(Census91) :
+                                                Urban
+f_literate_u91  long    %12.0g                Female literates(Census91) :
+                                                Urban
+t_f_worker_u91  long    %12.0g                Total main workers-
+                                                Female(Census91) : Urban
+f_indcat1_u91   long    %12.0g                Cultivators- Female(Census91) :
+                                                Urban
+f_indcat2_u91   long    %12.0g                Agri labourers- Female(Census91)
+                                                : Urban
+f_indcat3_u91   long    %12.0g                Livestock etc- Female(Census91) :
+                                                Urban
+f_indcat4_u91   long    %12.0g                Mining etc- Female(Census91) :
+                                                Urban
+f_indcat5a_u91  long    %12.0g                Manufacturing etc in HH Industry-
+                                                Female(Census91) : Urban
+f_indcat5b_u91  long    %12.0g                Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Urban
+f_indcat6_u91   long    %8.0g                 Construction workers-
+                                                Female(Census91) : Urban
+f_indcat7_u91   long    %12.0g                Trade & Commerce-
+                                                Female(Census91) : Urban
+f_indcat8_u91   long    %8.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Urban
+f_indcat9_u91   long    %12.0g                Other services- Female(Census91)
+                                                : Urban
+f_marginal_u91  long    %12.0g                Marginal workers-
+                                                Female(Census91) : Urban
+f_non_work_u91  long    %12.0g                Non workers- Female(Census91) :
+                                                Urban
+t_f_popln_t91   float   %9.0g                 Total female population(Census91)
+                                                : Total
+popln_f6_t91    float   %9.0g                 Female population below age
+                                                7(Census91) : Total
+f_sc_t91        float   %9.0g                 Female SC population(Census91) :
+                                                Total
+f_st_t91        float   %9.0g                 Female ST population(Census91) :
+                                                Total
+f_literate_t91  float   %9.0g                 Female literates(Census91) :
+                                                Total
+t_f_worker_t91  float   %9.0g                 Total main workers-
+                                                Female(Census91) : Total
+f_indcat1_t91   float   %9.0g                 Cultivators- Female(Census91) :
+                                                Total
+f_indcat2_t91   float   %9.0g                 Agri labourers- Female(Census91)
+                                                : Total
+f_indcat3_t91   float   %9.0g                 Livestock etc- Female(Census91) :
+                                                Total
+f_indcat4_t91   float   %9.0g                 Mining etc- Female(Census91) :
+                                                Total
+f_indcat5a_t91  float   %9.0g                 Manufacturing etc in HH Industry-
+                                                Female(Census91) : Total
+f_indcat5b_t91  float   %9.0g                 Manufacturing etc in other than
+                                                HH Industry- Female(Census91) :
+                                                Total
+f_indcat6_t91   float   %9.0g                 Construction workers-
+                                                Female(Census91) : Total
+f_indcat7_t91   float   %9.0g                 Trade & Commerce-
+                                                Female(Census91) : Total
+f_indcat8_t91   float   %9.0g                 Trans. Storage & Comm-
+                                                Female(Census91) : Total
+f_indcat9_t91   float   %9.0g                 Other services- Female(Census91)
+                                                : Total
+f_marginal_t91  float   %9.0g                 Marginal workers-
+                                                Female(Census91) : Total
+f_non_work_t91  float   %9.0g                 Non workers- Female(Census91) :
+                                                Total
+
+. lookfor literate
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+m_literate_r91  long    %12.0g                Male literates(Census91) : Rural
+f_literate_r91  long    %12.0g                Female literates(Census91) :
+                                                Rural
+m_literate_u91  long    %12.0g                Male literates(Census91) : Urban
+f_literate_u91  long    %12.0g                Female literates(Census91) :
+                                                Urban
+m_literate_t91  float   %9.0g                 Male literates(Census91) : Total
+f_literate_t91  float   %9.0g                 Female literates(Census91) :
+                                                Total
+
+. 
+. * Check for district/state names
+. di _n(2) "{hline 60}"
+
+
+------------------------------------------------------------
+
+. di "DISTRICT AND STATE IDENTIFIERS:"
+DISTRICT AND STATE IDENTIFIERS:
+
+. di "{hline 60}"
+------------------------------------------------------------
+
+. lookfor district
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+dist_code91     str2    %9s                   District Code (Census91)
+code91          str4    %9s                   Unique Code that combines State &
+                                                District Code (Census91)
+dtname          str25   %25s                  Name of State/District (Census91)
+
+. lookfor state
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+st_code91       str2    %9s                   State Code (Census91)
+code91          str4    %9s                   Unique Code that combines State &
+                                                District Code (Census91)
+dtname          str25   %25s                  Name of State/District (Census91)
+
+. lookfor name
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+dtname          str25   %25s                  Name of State/District (Census91)
+
+. 
+. * List first 20 districts with key variables
+. di _n(2) "{hline 60}"
+
+
+------------------------------------------------------------
+
+. di "SAMPLE OF DISTRICTS IN CENSUS 1991:"
+SAMPLE OF DISTRICTS IN CENSUS 1991:
+
+. di "{hline 60}"
+------------------------------------------------------------
+
+. list in 1/20
+
+     +---------------------------------------------------------------------+
+  1. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       00 |   0200 | ANDHRA PRADESH | 270503.5 | 10003999 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     | 10326962 | 48620882 | 24591875  | 24029007  |  4154898  |  4068920  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |  4451782 |  4306859 |  1976150  |  1904104  |  9663607  |  4774646  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     | 14145823 |  8880682 |  5528638  |  2174746  |  5280400  |  5659875  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |   376359 |    59112 |   119162  |    34091  |   395536  |   347149  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |   538409 |   151831 |   158331  |    20523  |   620850  |   144938  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |   232460 |     3619 |   895678  |   284798  |    97803  |  1326434  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     | 10348249 | 13821891 |  4541.46  |  3470573  |  3610493  | 17887126  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |  9132706 |  8754420 |  1397061  |  1343509  |   927872  |   905553  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |   166667 |   152560 |  5869082  |  4180224  |  4448277  |   970700  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |   158709 |    29074 |   400998  |   283886  |    60566  |     6595  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |    85675 |     8263 |   108095  |   104727  |   772057  |    94230  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |   254246 |    37568 |  1034886  |   101517  |   544987  |    13476  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |  1028058 |   291364 |    19102  |    74827  |  4665327  |  7708893  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |   275045 | 1.35e+07 | 1.39e+07  | 6.65e+07  | 3.37e+07  | 3.28e+07  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |  5551959 |  5412429 |  5379654  |  5212412  |  2142817  |  2056664  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     | 1.55e+07 |  8954870 | 1.86e+07  |  9851382  |  5687347  |  2203820  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |  5681398 |  5943761 |   436925  |    65707  |   204837  |    42354  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |   503631 |   451876 |  1310466  |   246061  |   412577  |    58091  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |  1655736 |   246455 |   777447  |    17095  |  1923736  |   576162  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |      116905    |     1401261    |    1.50e+07     |    2.15e+07     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  2. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       01 |   0201 |     SRIKAKULAM |   5258.5 |   444145 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   447902 |  2030888 |  1008808  |  1022080  |   175097  |   172916  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |    95603 |    95199 |    65636  |    65589  |   378506  |   167233  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   572607 |   355375 |   218388  |   108180  |   201898  |   202641  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    33457 |     5865 |     1521  |      665  |    20404  |    13482  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    11778 |     2149 |     3770  |      248  |    28940  |     9853  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     8126 |      106 |    44325  |    12186  |     6855  |    96087  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   429346 |   570618 |    118.2  |    60589  |    60867  |   290238  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   145011 |   145227 |    21591  |    21066  |    12835  |    13261  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     1595 |     1247 |    91822  |    61646  |    71156  |    21945  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     5255 |     2000 |     9781  |     8938  |     1468  |      216  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |       86 |      121 |     2987  |     1696  |     7319  |     2411  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     1753 |      144 |    18097  |     2425  |     7368  |      117  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    17042 |     3877 |      684  |     4304  |    73171  |   118978  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |   5376.7 |   504734 |   508769  |  2321126  |  1153819  |  1167307  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   196688 |   193982 |   108438  |   108460  |    67231  |    66836  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   470328 |   228879 |   643763  |   377320  |   223643  |   110180  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   211679 |   211579 |    34925  |     6081  |     1607  |      786  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    23391 |    15178 |    19097  |     4560  |     5523  |      392  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    47037 |    12278 |    15494  |      223  |    61367  |    16063  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        7539    |      100391    |      502517     |      689596     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  3. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       02 |   0202 |   VIZIANAGARAM |     4954 |   379582 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   383091 |  1747443 |   874195  |   873248  |   141776  |   141651  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |    91381 |    88289 |    92711  |    93048  |   294463  |   120934  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   525419 |   323172 |   235270  |   127453  |   153327  |   161304  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    17088 |     2025 |     1810  |      758  |    19792  |     8856  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    18385 |     1865 |     4094  |      353  |    27502  |     8888  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     8726 |      171 |    39425  |    11499  |     5963  |    92707  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   342813 |   457369 |   117.84  |    76500  |    77626  |   363500  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   181140 |   182360 |    26155  |    25558  |    20118  |    20564  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     2282 |     2144 |   113092  |    78681  |    90323  |    21351  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     4320 |     1447 |     6900  |     6799  |     1396  |      246  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      237 |      100 |     2440  |     1120  |    15440  |      722  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     2408 |      314 |    22946  |     3596  |    12970  |      228  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    21266 |     6779 |      683  |     2891  |    90134  |   158118  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  5071.84 |   456082 |   460717  |  2110943  |  1055335  |  1055608  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   167931 |   167209 |   111499  |   108853  |    94993  |    95192  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   407555 |   199615 |   615742  |   344523  |   239590  |   128900  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   160227 |   168103 |    18484  |     2271  |     2047  |      858  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    22232 |     9976 |    33825  |     2587  |     6502  |      667  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    50448 |    12484 |    21696  |      399  |    60691  |    18278  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        6646    |       95598    |      432947     |      615487     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  4. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       03 |   0203 | VISAKHAPATANAM |  10601.5 |   436064 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   445975 |  1976509 |   991687  |   984822  |   164264  |   163218  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |    71225 |    67670 |   231426  |   229456  |   328044  |   142539  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   596070 |   337735 |   301727  |   166566  |   153725  |   133810  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    19262 |     2202 |     3105  |     1107  |    19070  |    10168  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    15125 |     2966 |     5676  |      842  |    24603  |     9138  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    12852 |      176 |    40925  |    10760  |     5865  |    89398  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   389752 |   557689 |   311.54  |   280863  |   286155  |  1308583  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   671562 |   637021 |    93155  |    90224  |    59856  |    58185  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     4499 |     3505 |   461000  |   330875  |   332216  |    48830  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     7216 |     1940 |    16116  |     6702  |     8590  |      498  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     1760 |      213 |     4156  |     1398  |    65249  |     1807  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    22920 |     3346 |    54998  |     9151  |    50844  |     1399  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |   100367 |    22376 |     1472  |     4576  |   337874  |   583615  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 10913.04 |   716927 |   732130  |  3285092  |  1663249  |  1621843  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   257419 |   253442 |   131081  |   125855  |   235925  |   232961  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   789044 |   473414 |   928286  |   386565  |   308943  |   168506  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   169841 |   140512 |    27852  |     2700  |     4865  |     1320  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    23226 |    11566 |    80374  |     4773  |    28596  |     4188  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    79601 |    18289 |    63696  |     1575  |   141292  |    33136  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        7337    |       93974    |      727626     |     1141304     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  5. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       04 |   0204 |  EAST GODAVARI |   6923.3 |   712117 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   800666 |  3460418 |  1732297  |  1728121  |   293021  |   290517  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   348158 |   345816 |    83935  |    84202  |   715625  |   533620  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |  1002748 |   340060 |   212347  |    26870  |   534180  |   261133  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    30102 |     1362 |     1302  |      503  |    30247  |    14027  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    34155 |     4074 |     6173  |      394  |    58441  |     9355  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    16674 |      206 |    79127  |    22136  |     6410  |    65239  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   723139 |  1322822 |   214.17  |   207725  |   242211  |  1080804  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   540665 |   540139 |    78532  |    78737  |    65880  |    66203  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     4335 |     3611 |   336244  |   268870  |   279910  |    48577  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     9483 |      394 |    34042  |    13017  |    11173  |      458  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     1508 |      576 |     6726  |     3454  |    46712  |     3017  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    10331 |     1222 |    62589  |     7217  |    33060  |      520  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    64286 |    18702 |      898  |     3535  |   259857  |   488027  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  7137.47 |   919842 |  1042877  |  4541222  |  2272962  |  2268260  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   371553 |   369254 |   414038  |   412019  |    88270  |    87813  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |  1051869 |   802490 |  1282658  |   388637  |   221830  |    27264  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   568222 |   274150 |    41275  |     1820  |     2810  |     1079  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    36973 |    17481 |    80867  |     7091  |    16504  |     1616  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |   121030 |    16572 |    49734  |      726  |   143413  |    40838  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        7308    |       68774    |      982996     |     1810849     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  6. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       05 |   0205 |  WEST GODAVARI |   6743.1 |   578787 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   641099 |  2789015 |  1399926  |  1389089  |   226063  |   223658  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   280368 |   275042 |    38491  |    38983  |   654450  |   504719  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   826323 |   395789 |   194171  |    17261  |   426218  |   323947  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    19911 |     2955 |     1730  |      769  |    15024  |    10367  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    33512 |     5567 |     6137  |      195  |    46796  |     9216  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    17350 |      281 |    65474  |    25231  |     5829  |    53647  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   567774 |   939653 |   138.85  |   157890  |   163870  |   728553  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   364165 |   364388 |    51081  |    48997  |    37139  |    36684  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     3669 |     3505 |   233931  |   190965  |   190604  |    48076  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     8053 |      470 |    34588  |    21473  |     2321  |      213  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      388 |       12 |     3377  |     3485  |    32291  |     3201  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     7128 |     1244 |    46541  |     4523  |    20851  |      352  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    35066 |    13103 |      726  |     3717  |   172835  |   312595  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  6881.95 |   736677 |   804969  |  3517568  |  1764091  |  1753477  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   277144 |   272655 |   317507  |   311726  |    42160  |    42488  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   888381 |   695684 |  1016927  |   443865  |   202224  |    17731  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   460806 |   345420 |    22232  |     3168  |     2118  |      781  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    18401 |    13852 |    65803  |     8768  |    13265  |     1439  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    93337 |    13739 |    38201  |      633  |   100540  |    38334  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        6555    |       57364    |      740609     |     1252248     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  7. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       06 |   0206 |        KRISHNA |   8034.5 |   529663 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   558503 |  2373879 |  1207092  |  1166787  |   191373  |   185303  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   254635 |   242673 |    36388  |    34379  |   531556  |   358727  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   716110 |   409061 |   202757  |    27814  |   345599  |   341310  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    21710 |     3014 |     2970  |     1355  |    15196  |     7771  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    30095 |     3480 |     6858  |      562  |    32679  |     8362  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    19336 |      228 |    38910  |    15165  |     3824  |    45892  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   487158 |   711834 |   252.88  |   268584  |   293152  |  1324954  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   671697 |   653257 |    96618  |    92349  |    58642  |    57280  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |    10721 |    10279 |   431626  |   343660  |   351010  |    70863  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |    11992 |      759 |    39345  |    25558  |     4877  |      543  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     1718 |      966 |     9166  |     4778  |    58209  |     3849  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    15501 |     2018 |    83618  |     8398  |    61190  |     1313  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    65394 |    22681 |      655  |     3980  |   320032  |   578414  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  8287.38 |   798247 |   851655  |  3698833  |  1878789  |  1820044  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   287991 |   277652 |   313277  |   299953  |    47109  |    44658  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   963182 |   702387 |  1067120  |   479924  |   214749  |    28573  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   384944 |   366868 |    26587  |     3557  |     4688  |     2321  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    24362 |    12549 |    88304  |     7329  |    22359  |     2580  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |   116297 |    16760 |    80526  |     1541  |   104304  |    37846  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        4479    |       49872    |      807190     |     1290248     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  8. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       07 |   0207 |         GUNTUR |   9986.6 |   645805 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   677931 |  2920299 |  1484213  |  1436086  |   225240  |   218412  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   239868 |   228098 |    74196  |    70000  |   639607  |   356504  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   875838 |   602640 |   281624  |    88071  |   405433  |   468075  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    17992 |     4149 |     5995  |     2764  |     8582  |     5038  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    33696 |     5727 |    10699  |      448  |    41118  |    10489  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    17505 |      244 |    53194  |    17635  |     6651  |    75111  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   601724 |   758335 |        0  |   250964  |   261799  |  1186700  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   600267 |   586433 |    85106  |    82492  |    53721  |    51720  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |    19440 |    17952 |   363523  |   260730  |   311503  |    88971  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |    13011 |     1647 |    50863  |    42956  |     2755  |      426  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     1055 |      355 |     5489  |     3595  |    50553  |    10575  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    13001 |     1061 |    75583  |     7769  |    38558  |      561  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    60635 |    20026 |      615  |     4477  |   288149  |   492985  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |   9986.6 |   896769 |   939730  |  4106999  |  2084480  |  2022519  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   310346 |   300904 |   293589  |   279818  |    93636  |    87952  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |  1003130 |   617234 |  1187341  |   691611  |   294635  |    89718  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   456296 |   511031 |    20747  |     4575  |     7050  |     3119  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    14071 |     8633 |    84249  |    16302  |    23700  |     1509  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |   116701 |    18258 |    56063  |      805  |   113829  |    37661  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        7266    |       79588    |      889873     |     1251320     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+  9. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       08 |   0208 |       PRAKASAM | 13420.41 |   490305 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   494593 |  2305264 |  1170758  |  1134506  |   189990  |   184151  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   257794 |   248000 |    42111  |    39213  |   481514  |   212931  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   660109 |   461897 |   236811  |    91200  |   276628  |   335595  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    21354 |     4010 |     2085  |     1286  |    11705  |     5806  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    20838 |     4504 |     9870  |      658  |    27308  |     6182  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    10062 |      195 |    43448  |    12461  |     3582  |    60013  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   507067 |   612596 |   248.48  |    97614  |    99614  |   453902  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   229711 |   224191 |    31573  |    30583  |    23520  |    23326  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     8933 |     8597 |   144938  |    96665  |   115273  |    37291  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     7456 |     1861 |    19832  |    16199  |     1190  |      307  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      526 |      232 |     8025  |     6351  |    14872  |     2752  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     4496 |      531 |    25353  |     2999  |    11207  |      167  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    22316 |     5892 |      713  |     3185  |   113725  |   183715  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 13668.89 |   587919 |   594207  |  2759166  |  1400469  |  1358697  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   221563 |   214734 |   281314  |   271326  |    51044  |    47810  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   626452 |   309596 |   775382  |   499188  |   244267  |    93061  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   296460 |   351794 |    22544  |     4317  |     2611  |     1518  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    19730 |    12157 |    35710  |     7256  |    14366  |     1189  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    52661 |     9181 |    21269  |      362  |    65764  |    18353  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        4295    |       63198    |      620792     |      796311     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 10. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       09 |   0209 |        NELLORE |  11680.9 |   422130 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   423493 |  1823198 |   920914  |   902284  |   141223  |   137130  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   230099 |   224749 |    91396  |    86063  |   407463  |   229897  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   534631 |   306136 |   170723  |    39547  |   228862  |   230362  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    23553 |     3729 |     2155  |     1469  |    14032  |     6767  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    15294 |     2728 |     9229  |      439  |    22767  |     8447  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    10389 |      202 |    37627  |    12446  |     5774  |    56791  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   380509 |   539357 |   228.18  |   120898  |   124673  |   569062  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   287466 |   281596 |    44545  |    36870  |    33957  |    34014  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |    18590 |    18013 |   189759  |   143691  |   148882  |    35350  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     7212 |      496 |    17809  |    11614  |     1877  |      342  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      235 |      253 |     6034  |     3630  |    21095  |     2594  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     8907 |      975 |    33748  |     4484  |    17134  |      286  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    34831 |    10676 |      735  |     3026  |   137849  |   243220  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 11909.08 |   543028 |   548166  |  2392260  |  1208380  |  1183880  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   185768 |   174000 |   264056  |   258763  |   109986  |   104076  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   597222 |   373588 |   683513  |   341486  |   177935  |    40043  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   246671 |   241976 |    25430  |     4071  |     2390  |     1722  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    20066 |    10397 |    36389  |     5322  |    18136  |     1414  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    56515 |    12931 |    27523  |      488  |    72458  |    23122  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        6509    |       59817    |      518358     |      782577     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 11. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       10 |   0210 |       CHITTOOR |  11100.1 |   554203 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   556022 |  2615286 |  1327786  |  1287500  |   200063  |   194492  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   275249 |   265587 |    48386  |    45533  |   653592  |   330172  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   785671 |   417829 |   365339  |   154149  |   245821  |   221858  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    17846 |     8628 |     4640  |      965  |    19658  |     7582  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    26973 |     3641 |     8168  |      801  |    32019  |     8166  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |    14393 |      185 |    50814  |    11854  |     4880  |    88281  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   537235 |   781390 |   205.01  |   131550  |   136281  |   645832  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   330727 |   315105 |    44051  |    42263  |    29950  |    28730  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     5714 |     5305 |   232003  |   167515  |   165681  |    32452  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     7831 |     1195 |    14399  |     8282  |     2112  |      310  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      114 |       17 |     3410  |     1721  |    23439  |     3435  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     9197 |     1366 |    41211  |     4220  |    20580  |      333  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    43388 |    11573 |      554  |     2466  |   164492  |   280187  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 11305.11 |   685753 |   692303  |  3261118  |  1658513  |  1602605  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   244114 |   236755 |   305199  |   294317  |    54100  |    50838  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   885595 |   497687 |   951352  |   450281  |   373170  |   155344  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   260220 |   230140 |    19958  |     8938  |     4754  |      982  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    23068 |     9303 |    50412  |     7076  |    17365  |     2167  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    73230 |    12386 |    34973  |      518  |    94202  |    23427  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        5434    |       90747    |      701727     |     1061577     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 12. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       11 |   0211 |       CUDDAPAH |    11829 |   372391 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   373254 |  1722796 |   881903  |   840893  |   133429  |   129322  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   150234 |   141678 |    21128  |    19633  |   439375  |   185019  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   501668 |   245404 |   213153  |    50100  |   175956  |   169933  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    11067 |     2975 |     3505  |      908  |    13960  |     5970  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    14161 |     1683 |     6560  |      602  |    20241  |     3783  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     8412 |      117 |    34653  |     9333  |     4054  |    71428  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   376181 |   524061 |   192.99  |   108884  |   109770  |   544973  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   278059 |   266914 |    41388  |    39843  |    23348  |    22679  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     3489 |     3164 |   182687  |   118648  |   139748  |    29154  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     8131 |     1161 |    13868  |     8713  |     2056  |      222  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      429 |       40 |     9550  |     6568  |    18918  |     2015  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     6863 |      684 |    35082  |     2587  |    15938  |      131  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    28913 |     7033 |      353  |     4831  |   137958  |   232929  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 12021.99 |   481275 |   483024  |  2267769  |  1159962  |  1107807  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   174817 |   169165 |   173582  |   164357  |    24617  |    22797  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   622062 |   303667 |   641416  |   274558  |   221284  |    51261  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   189824 |   178646 |    13123  |     3197  |     3934  |      948  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    23510 |    12538 |    33079  |     3698  |    13423  |     1286  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    55323 |     6370 |    24350  |      248  |    63566  |    16366  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        4407    |       76259    |      514139     |      756990     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 13. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       12 |   0212 |      ANANTAPUR |  18093.5 |   474524 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   476365 |  2435761 |  1252818  |  1182943  |   216704  |   207958  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   198595 |   187423 |    51113  |    48018  |   523896  |   205770  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   717425 |   433244 |   348137  |   130700  |   228075  |   270642  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    18922 |     2118 |     1617  |      358  |    18288  |     6864  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    18705 |     2962 |     9530  |     1388  |    25124  |     5753  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     8020 |      118 |    41007  |    12341  |     4432  |    80279  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   530961 |   669420 |   372.35  |   142743  |   143562  |   748053  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   383178 |   364875 |    58383  |    56717  |    33460  |    32332  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     6359 |     5717 |   237180  |   148507  |   191238  |    39641  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     9968 |     1580 |    20855  |    13940  |     2687  |      359  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |       91 |        9 |    14797  |     5557  |    25213  |     3026  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    11603 |     1434 |    43966  |     3932  |    25865  |      475  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    36193 |     9329 |      318  |     4379  |   191622  |   320855  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 18465.85 |   617267 |   619927  |  3183814  |  1635996  |  1547818  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   275087 |   264675 |   232055  |   219755  |    57472  |    53735  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   761076 |   354277 |   908663  |   472885  |   358105  |   132280  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   248930 |   284582 |    21609  |     2477  |     1708  |      367  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    33085 |    12421 |    43918  |     5988  |    21133  |     2822  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    69090 |     9685 |    33885  |      593  |    77200  |    21670  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        4750    |       84658    |      722583     |      990275     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 14. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       13 |   0213 |        KURNOOL |  14420.9 |   407673 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   410169 |  2204924 |  1128618  |  1076306  |   217511  |   207075  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   213812 |   201924 |    23258  |    22195  |   428765  |   163118  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   642565 |   455881 |   238056  |    83819  |   279674  |   335774  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |     7784 |     1684 |    14751  |     7322  |    11577  |     6569  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    13512 |     2687 |     7354  |      614  |    23760  |     4882  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     7961 |      106 |    38136  |    12424  |     2215  |    36677  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   483838 |   583748 |   189.18  |   138214  |   139971  |   768100  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   394000 |   374100 |    65813  |    63639  |    52106  |    50266  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     5943 |     5059 |   231029  |   144062  |   187608  |    54926  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     8468 |     1478 |    26549  |    22352  |     2035  |      425  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     1548 |      477 |     5907  |     7442  |    28710  |     6103  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    13512 |     1654 |    43427  |     4014  |    18994  |      308  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    38458 |    10673 |      356  |     2609  |   206036  |   316565  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 14610.08 |   545887 |   550140  |  2973024  |  1522618  |  1450406  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   283324 |   270714 |   265918  |   252190  |    29201  |    27254  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   659794 |   307180 |   830173  |   510807  |   246524  |    85297  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   306223 |   358126 |     9819  |     2109  |    16299  |     7799  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    17484 |    14011 |    42222  |     8790  |    20866  |     2268  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    67187 |     8896 |    26955  |      414  |    76594  |    23097  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        2571    |       39286    |      689874     |      900313     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 15. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       14 |   0214 |    MAHBUBNAGAR |  17206.3 |   497350 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   501438 |  2734858 |  1383788  |  1351070  |   269147  |   264667  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   260563 |   251917 |   114808  |   108863  |   404464  |   150648  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   781400 |   601282 |   396665  |   181275  |   231335  |   371414  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    23276 |     2389 |     3525  |     1142  |    14013  |    10406  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    27305 |    14140 |     9463  |     1722  |    30121  |     6979  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     9822 |      178 |    35875  |    11637  |     2804  |    52165  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   599584 |   697623 |   156.86  |    58474  |    58664  |   342192  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   175828 |   166364 |    29497  |    28258  |    15454  |    14446  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     2063 |     1671 |   109984  |    70148  |    78353  |    26566  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     6570 |     1893 |    11456  |    13249  |     1058  |      144  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      259 |       94 |     1569  |     1660  |     8909  |     2621  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     3794 |      587 |    17643  |     1517  |     6991  |      102  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    20104 |     4699 |      360  |     1855  |    97115  |   137943  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 17363.16 |   555824 |   560102  |  3077050  |  1559616  |  1517434  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   298644 |   292925 |   276017  |   266363  |   116871  |   110534  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   514448 |   220796 |   859753  |   627848  |   403235  |   183168  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   242791 |   384663 |    24334  |     2533  |     3784  |     1236  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    15582 |    12066 |    36214  |    16761  |    13257  |     2309  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    47764 |     8496 |    16813  |      280  |    55979  |    16336  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        3164    |       54020    |      696699     |      835566     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 16. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       15 |   0215 |     RANGAREDDI |   6541.6 |   243680 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   246634 |  1346789 |   688394  |   658395  |   131475  |   128879  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   151844 |   145361 |    44740  |    42777  |   252040  |    95552  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   378150 |   264137 |   162547  |    83604  |   106926  |   153321  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    12989 |     2630 |     7082  |     3705  |     5644  |     2624  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    23936 |     4632 |     6956  |     1258  |    20078  |     4348  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     9023 |      228 |    22969  |     7787  |     1958  |    22792  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   308286 |   371466 |   480.81  |   242730  |   247930  |  1205177  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   626166 |   579011 |   100838  |    97008  |    72445  |    69736  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |    11698 |    10179 |   402015  |   277779  |   307036  |    63553  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     8179 |     2175 |    15924  |    12754  |     3064  |      802  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |     3507 |     1416 |     1362  |      546  |   100861  |    10759  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    30424 |     6648 |    49865  |     6124  |    32650  |     1929  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    61200 |    20400 |     1006  |     1346  |   318124  |   514112  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  7022.41 |   486410 |   494564  |  2551966  |  1314560  |  1237406  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   232313 |   225887 |   224289  |   215097  |    56438  |    52956  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   654055 |   373331 |   685186  |   327690  |   170726  |    85779  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   122850 |   166075 |    16053  |     3432  |    10589  |     5121  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |     7006 |     3170 |   124797  |    15391  |    37380  |     7906  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    69943 |    10472 |    41673  |     2157  |    84169  |    28187  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        2964    |       24138    |      626410     |      885578     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 17. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       16 |   0216 |      HYDERABAD |        0 |        0 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |        0 |        0 |        0  |        0  |        0  |        0  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |        0 |        0 |   216.76  |   524774  |   533748  |  3145939  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |  1627249 |  1518690 |   256178  |   246670  |   141248  |   137491  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |    15063 |    13883 |  1081782  |   808462  |   743511  |   105118  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     1887 |      163 |     1821  |      436  |     2195  |      225  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      604 |       91 |     2496  |     1807  |   146745  |    10668  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |    56003 |     8408 |   226572  |    16946  |   100061  |     4029  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |   205127 |    62345 |     5440  |     6618  |   878298  |  1406954  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |   216.76 |   524774 |   533748  |  3145939  |  1627249  |  1518690  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   256178 |   246670 |   141248  |   137491  |    15063  |    13883  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |  1081782 |   808462 |   743511  |   105118  |     1887  |      163  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |     1821 |      436 |     2195  |      225  |      604  |       91  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |     2496 |     1807 |   146745  |    10668  |    56003  |     8408  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |   226572 |    16946 |   100061  |     4029  |   205127  |    62345  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        5440    |        6618    |      878298     |     1406954     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 18. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       17 |   0217 |          MEDAK |   9511.5 |   345560 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   352514 |  1941313 |   983272  |   958041  |   179013  |   175771  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   188371 |   183878 |    47306  |    44792  |   319055  |   108158  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   553092 |   402327 |   270914  |   143871  |   161135  |   209714  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    12166 |     1359 |     3435  |     1687  |    12501  |    14690  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    30815 |    17705 |     4695  |     1005  |    22861  |     3468  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     6192 |      127 |    28378  |     8701  |     2800  |    28880  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   427380 |   526834 |   138.67  |    55543  |    60650  |   328487  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   168807 |   159680 |    29346  |    28581  |    16939  |    16534  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     1644 |     1300 |   107018  |    67638  |    77499  |    18348  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     4040 |     1069 |     8804  |     7276  |      770  |       64  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      166 |       80 |     1218  |     1082  |    21652  |     2777  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     3260 |      654 |    14453  |      969  |     6020  |      145  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    17116 |     4232 |      307  |     1137  |    91001  |   140195  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  9650.17 |   401103 |   413164  |  2269800  |  1152079  |  1117721  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   208359 |   204352 |   205310  |   200412  |    48950  |    46092  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   426073 |   175796 |   630591  |   420675  |   274954  |   144940  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   169939 |   216990 |    12936  |     1423  |     3601  |     1767  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    13719 |    15772 |    52467  |    20482  |     7955  |     1659  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    37314 |     4437 |    12212  |      272  |    45494  |    12933  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        3107    |       30017    |      518381     |      667029     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 19. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       18 |   0218 |     NNIZAMABAD |   7566.3 |   309030 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   320163 |  1624677 |   800982  |   823695  |   138308  |   136154  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   134007 |   140495 |    58921  |    57518  |   272893  |   103807  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   449026 |   392547 |   199444  |   120023  |   135623  |   151287  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |    11437 |      501 |     1090  |      689  |    19776  |    92945  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    17923 |    14197 |     4980  |     1230  |    24915  |     2204  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     5508 |       54 |    28330  |     9417  |     2925  |    29976  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   349031 |   401172 |    95.59  |    70080  |    74829  |   412944  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   209031 |   203913 |    36841  |    35378  |    16591  |    16904  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     2235 |     2042 |   122264  |    78947  |    94856  |    38913  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     5494 |     1943 |    11881  |     8663  |     1416  |       74  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |      117 |       41 |     3063  |    16917  |    12371  |     3927  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     3883 |      571 |    24436  |     1155  |     8269  |      105  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    23926 |     5517 |      614  |     2775  |   113561  |   162225  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     |  7661.89 |   379110 |   394992  |  2037621  |  1010013  |  1027608  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   175149 |   171532 |   150598  |   157399  |    61156  |    59560  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   395157 |   182754 |   543882  |   431460  |   204938  |   121966  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   147504 |   159950 |    12853  |      575  |     1207  |      730  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    22839 |   109862 |    30294  |    18124  |     8863  |     1801  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    49351 |     3359 |    13777  |      159  |    52256  |    14934  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        3539    |       32751    |      462592     |      563397     |
+     +---------------------------------------------------------------------+
+
+     +---------------------------------------------------------------------+
+ 20. | st_co~91 | dist_~91 | code91 |         dtname | area_r91 | res_~r91 |
+     |       02 |       19 |   0219 |       ADILABAD |  14314.5 |   321016 |
+     |----------+----------+-----------------------------------------------|
+     | hous~r91 | t_po~r91 | t_m_po..  | t_f_po..  | p~m6_r91  | p~f6_r91  |
+     |   327682 |  1600903 |   805269  |   795634  |   151233  |   149805  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_sc_r91 | f_sc_r91 | m_st_r91  | f_st_r91  | m_li~r91  | f_li~r91  |
+     |   157342 |   154487 |   174079  |   169934  |   247060  |    88076  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_wo.. | t_f_wo.. | m_~1_r91  | f_~1_r91  | m_~2_r91  | f_~2_r91  |
+     |   441160 |   296802 |   200025  |    89002  |   132253  |   156564  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~3_r91 | f_~3_r91 | m_~4_r91  | f_~4_r91  | m_~a_r91  | f_~a_r91  |
+     |     8401 |      469 |    24626  |      644  |    12878  |    24813  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~b_r91 | f_~b_r91 | m_~6_r91  | f_~6_r91  | m_~7_r91  | f_~7_r91  |
+     |    12601 |    14737 |     3336  |      721  |    15896  |     2054  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~8_r91 | f_~8_r91 | m_~9_r91  | f_~9_r91  | m_ma~r91  | f_ma~r91  |
+     |     3881 |       46 |    27263  |     7752  |     4144  |    47354  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_no~r91 | f_no~r91 | area_u91  | res_~u91  | hous~u91  | t_po~u91  |
+     |   359965 |   451478 |   201.95  |    90597  |    95382  |   481576  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | t_m_po.. | t_f_po.. | p~m6_u91  | p~f6_u91  | m_sc_u91  | f_sc_u91  |
+     |   246743 |   234833 |    45075  |    43692  |    37830  |    36283  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_st_u91 | f_st_u91 | m_li~u91  | f_li~u91  | t_m_wo..  | t_f_wo..  |
+     |     5790 |     5099 |   138396  |    84323  |   111241  |    19887  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~1_u91 | f_~1_u91 | m_~2_u91  | f_~2_u91  | m_~3_u91  | f_~3_u91  |
+     |     4358 |     1108 |     9869  |     5191  |     1535  |       70  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~4_u91 | f_~4_u91 | m_~a_u91  | f_~a_u91  | m_~b_u91  | f_~b_u91  |
+     |    27252 |      928 |     1842  |     2737  |    15226  |     3889  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~6_u91 | f_~6_u91 | m_~7_u91  | f_~7_u91  | m_~8_u91  | f_~8_u91  |
+     |     3630 |      408 |    19121  |     1215  |     8338  |      139  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~9_u91 | f_~9_u91 | m_ma~u91  | f_ma~u91  | m_no~u91  | f_no~u91  |
+     |    20070 |     4202 |      861  |     2555  |   134641  |   212391  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | area_t91 | res_~t91 | hous~t91  | t_po~t91  | t_m_po..  | t_f_po..  |
+     | 14516.45 |   411613 |   423064  |  2082479  |  1052012  |  1030467  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | p~m6_t91 | p~f6_t91 | m_sc_t91  | f_sc_t91  | m_st_t91  | f_st_t91  |
+     |   196308 |   193497 |   195172  |   190770  |   179869  |   175033  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_li~t91 | f_li~t91 | t_m_wo..  | t_f_wo..  | m_~1_t91  | f_~1_t91  |
+     |   385456 |   172399 |   552401  |   316689  |   204383  |    90110  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~2_t91 | f_~2_t91 | m_~3_t91  | f_~3_t91  | m_~4_t91  | f_~4_t91  |
+     |   142122 |   161755 |     9936  |      539  |    51878  |     1572  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~a_t91 | f_~a_t91 | m_~b_t91  | f_~b_t91  | m_~6_t91  | f_~6_t91  |
+     |    14720 |    27550 |    27827  |    18626  |     6966  |     1129  |
+     |----------+----------+-----------+-----------+-----------+-----------|
+     | m_~7_t91 | f_~7_t91 | m_~8_t91  | f_~8_t91  | m_~9_t91  | f_~9_t91  |
+     |    35017 |     3269 |    12219  |      185  |    47333  |    11954  |
+     |---------------------------------+-----------------------------------|
+     |    m_ma~t91    |    f_ma~t91    |    m_no~t91     |    f_no~t91     |
+     |        5005    |       49909    |      494606     |      663869     |
+     +---------------------------------------------------------------------+
+
+. 
+. * Summary statistics
+. summarize
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+   st_code91 |          0
+ dist_code91 |          0
+      code91 |          0
+      dtname |          0
+    area_r91 |        483    14912.97    56181.04          0   482962.2
+-------------+---------------------------------------------------------
+res_hous~r91 |        483    446958.3     1375775          0   1.73e+07
+househol~r91 |        483    462075.9     1429094          0   1.80e+07
+ t_popln_r91 |        483     2578933     8153739          0   1.12e+08
+t_m_popl~r91 |        483     1330350     4239741          0   5.92e+07
+t_f_popl~r91 |        483     1248584     3915994          0   5.23e+07
+-------------+---------------------------------------------------------
+popln_m6_r91 |        483    248294.4    824734.3          0   1.20e+07
+popln_f6_r91 |        483    235466.8      779300          0   1.11e+07
+    m_sc_r91 |        483    241583.5    859846.4          0   1.37e+07
+    f_sc_r91 |        483    223608.2    781733.4          0   1.21e+07
+    m_st_r91 |        483    131494.5    483437.7          0    7365693
+-------------+---------------------------------------------------------
+    f_st_r91 |        483    128344.1    474933.3          0    7287037
+m_litera~r91 |        483    626155.6     1898165          0   2.46e+07
+f_litera~r91 |        483    310258.8    912742.8          0    8082810
+t_m_work~r91 |        483    688586.4     2175493          0   2.97e+07
+t_f_work~r91 |        483    231867.4    781634.7          0    8880682
+-------------+---------------------------------------------------------
+m_indc~1_r91 |        483    355160.7     1217993          0   1.91e+07
+f_indc~1_r91 |        483    90257.34    313153.1          0    3877289
+m_indc~2_r91 |        483    178829.7    589584.8          0    6806075
+f_indc~2_r91 |        483    112426.3    420710.7          0    5659875
+m_indc~3_r91 |        483    15505.51    49216.21          0     533948
+-------------+---------------------------------------------------------
+f_indc~3_r91 |        483    4954.112    20997.76          0     313342
+m_indc~4_r91 |        483    3648.381    12877.31          0     148152
+f_indc~4_r91 |        483    655.0104    2406.199          0      34091
+m_indc~a_r91 |        483    13179.49    43904.31          0     506790
+f_indc~a_r91 |        483    6738.004    26365.31          0     347149
+-------------+---------------------------------------------------------
+m_indc~b_r91 |        483    27387.81    86215.66          0     876153
+f_indc~b_r91 |        483    5338.807    21099.44          0     211285
+m_indc~6_r91 |        483    8984.029    25227.79          0     249258
+f_indc~6_r91 |        483    615.9586    2021.254          0      26453
+m_indc~7_r91 |        483    27720.24     83290.5          0     863308
+-------------+---------------------------------------------------------
+f_indc~7_r91 |        483    2513.271    9186.697          0     144938
+m_indc~8_r91 |        483    11184.48    33014.03          0     323118
+f_indc~8_r91 |        483    191.1014    863.5027          0      15870
+m_indc~9_r91 |        483    46985.98    139079.5          0    1949644
+f_indc~9_r91 |        483    8177.437    25931.21          0     284798
+-------------+---------------------------------------------------------
+m_margin~r91 |        483    9545.077    30115.22          0     311757
+f_margin~r91 |        483    101176.9    319268.8          0    3044702
+m_non_wo~r91 |        483    632184.1     2047205          0   2.93e+07
+f_non_wo~r91 |        483    915506.9     3032942          0   4.49e+07
+    area_u91 |        483    258.0505     763.744          0    7907.67
+-------------+---------------------------------------------------------
+res_hous~u91 |        483    161785.3      516549          0    5933571
+househol~u91 |        483    167362.9    532962.1          0    6084994
+ t_popln_u91 |        483    893464.2     2816984          0   3.05e+07
+t_m_popl~u91 |        483    471788.6     1492881          0   1.63e+07
+t_f_popl~u91 |        483    421675.6     1325023          0   1.43e+07
+-------------+---------------------------------------------------------
+popln_m6_u91 |        483    71880.13    228929.3          0    2635234
+popln_f6_u91 |        483    67220.67    214135.9          0    2446906
+    m_sc_u91 |        483    56258.97    178070.9          0    1862743
+    f_sc_u91 |        483    50902.44    160105.6          0    1590324
+    m_st_u91 |        483    10796.44    37887.25          0     476001
+-------------+---------------------------------------------------------
+    f_st_u91 |        483    9937.942    34880.92          0     436466
+m_litera~u91 |        483    324287.2     1028291          0   1.20e+07
+f_litera~u91 |        483    227018.5    722020.5          0    8487971
+t_m_work~u91 |        483    229254.6    732013.6          0    8147366
+t_f_work~u91 |        483    34277.18      117255          0    1478093
+-------------+---------------------------------------------------------
+m_indc~1_u91 |        483    11219.99     37523.2          0     561305
+f_indc~1_u91 |        483    1756.754     5893.61          0      66562
+m_indc~2_u91 |        483    12328.64    40320.16          0     477834
+f_indc~2_u91 |        483    5308.646    20967.23          0     283886
+m_indc~3_u91 |        483    4022.567    12275.62          0     114863
+-------------+---------------------------------------------------------
+f_indc~3_u91 |        483    531.2257     2708.22          0      45943
+m_indc~4_u91 |        483    2715.673    12390.47          0     152333
+f_indc~4_u91 |        483    232.5921    945.1426          0      11391
+m_indc~a_u91 |        483    5681.863    20856.87          0     318071
+f_indc~a_u91 |        483    2574.646    9812.667          0     121790
+-------------+---------------------------------------------------------
+m_indc~b_u91 |        483    53003.16    192706.5          0    2531207
+f_indc~b_u91 |        483    4818.712    19825.85          0     240384
+m_indc~6_u91 |        483    12227.02    39814.52          0     493167
+f_indc~6_u91 |        483    1126.224    4550.731          0      66267
+m_indc~7_u91 |        483    54527.07    175552.7          0    1878081
+-------------+---------------------------------------------------------
+f_indc~7_u91 |        483     3423.01    13373.64          0     194017
+m_indc~8_u91 |        483    21155.58    70982.06          0     871945
+f_indc~8_u91 |        483    668.6087    2773.223          0      40790
+m_indc~9_u91 |        483       52373      163681          0    1813775
+f_indc~9_u91 |        483    13836.76    45423.13          0     579158
+-------------+---------------------------------------------------------
+m_margin~u91 |        483    1656.675    6861.895          0      98770
+f_margin~u91 |        483    4386.853    14117.73          0     152958
+m_non_wo~u91 |        483    240877.4      758155          0    8043202
+f_non_wo~u91 |        483    383011.6     1203794          0   1.26e+07
+    area_t91 |        483    15171.02    56635.93          0   483142.6
+-------------+---------------------------------------------------------
+res_hous~t91 |        483    608743.6     1836635       4119   2.14e+07
+househol~t91 |        483    629438.8     1904823       4521   2.24e+07
+ t_popln_t91 |        483     3472397    1.07e+07      20297   1.39e+08
+t_m_popl~t91 |        483     1802138     5575928      10307   7.40e+07
+t_f_popl~t91 |        483     1670259     5107556       9990   6.51e+07
+-------------+---------------------------------------------------------
+popln_m6_t91 |        483    320174.5     1029782       1708   1.46e+07
+popln_f6_t91 |        483    302687.5      971170       1624   1.36e+07
+    m_sc_t91 |        483    297842.5     1012621          0   1.56e+07
+    f_sc_t91 |        483    274510.6    919227.2          0   1.37e+07
+    m_st_t91 |        483      142291    516606.2          0    7758174
+-------------+---------------------------------------------------------
+    f_st_t91 |        483      138282    505034.3          0    7640860
+m_litera~t91 |        483    950442.8     2838591       5094   3.31e+07
+f_litera~t91 |        483    537277.4     1587600       1736   1.65e+07
+t_m_work~t91 |        483    917840.9     2823018       5309   3.65e+07
+t_f_work~t91 |        483    266144.6    888723.5       1191   1.01e+07
+-------------+---------------------------------------------------------
+m_indc~1_t91 |        483    366380.7     1254371          0   1.97e+07
+f_indc~1_t91 |        483     92014.1    318635.1          0    3941264
+m_indc~2_t91 |        483    191158.4    627754.3          0    7078716
+f_indc~2_t91 |        483      117735    441109.1          0    5943761
+m_indc~3_t91 |        483    19528.07    59950.42         18     648811
+-------------+---------------------------------------------------------
+f_indc~3_t91 |        483    5485.337    22220.35          1     316993
+m_indc~4_t91 |        483    6364.054    24624.57          0     300485
+f_indc~4_t91 |        483    887.6025    3210.315          0      42354
+m_indc~a_t91 |        483    18861.35    63456.79          9     824861
+f_indc~a_t91 |        483     9312.65    35484.34          2     451876
+-------------+---------------------------------------------------------
+m_indc~b_t91 |        483    80390.96    270613.4         34    3250608
+f_indc~b_t91 |        483    10157.52    38898.25          4     410255
+m_indc~6_t91 |        483    21211.05    62672.62         64     709015
+f_indc~6_t91 |        483    1742.182    6426.422          3      92720
+m_indc~7_t91 |        483    82247.31    250591.6        238    2480494
+-------------+---------------------------------------------------------
+f_indc~7_t91 |        483    5936.282    21236.26         23     256495
+m_indc~8_t91 |        483    32340.07    100574.2         53    1115676
+f_indc~8_t91 |        483    859.7101    3305.404          0      44563
+m_indc~9_t91 |        483    99358.98    293760.9        969    3763419
+f_indc~9_t91 |        483    22014.19    67713.98        283     751114
+-------------+---------------------------------------------------------
+m_margin~t91 |        483    11201.75    35936.43          0     394392
+f_margin~t91 |        483    105563.8      331755          0    3168886
+m_non_wo~t91 |        483    873061.5     2731249       4973   3.73e+07
+f_non_wo~t91 |        483     1298518     4081238       5618   5.71e+07
+
+. 
+. * Count districts and states
+. preserve
+
+.     cap bysort state*: gen state_count = _N
+
+.     cap bysort state*: keep if _n==1
+
+.     cap count
+
+.     di _n "Total unique states in Census 1991: " r(N)
+
+Total unique states in Census 1991: 483
+
+. restore
+
+. 
+. di _n "Total districts in Census 1991: " _N
+
+Total districts in Census 1991: 483
+
+. 
+. /*===========================================================================
+> ===
+> PART 3: EXPLORE SHRUG DATA (might have concordance)
+> =============================================================================
+> =*/
+. 
+. di _n(3) "{hline 80}"
+
+
+
+-------------------------------------------------------------------------------
+> -
+
+. di "EXPLORING SHRUG PCA 1991 DATA"
+EXPLORING SHRUG PCA 1991 DATA
+
+. di "{hline 80}" _n
+-------------------------------------------------------------------------------
+> -
+
+
+. 
+. * Check the district-level file
+. use "data/shrug-pca91-dta/pc91_pca_clean_pc91dist.dta", clear
+(1991 Population Census Abstract)
+
+. 
+. describe, short
+
+Contains data from data/shrug-pca91-dta/pc91_pca_clean_pc91dist.dta
+ Observations:           452                  1991 Population Census Abstract
+    Variables:            59                  25 Nov 2024 12:24
+Sorted by: 
+
+. di _n "Total observations: " _N
+
+Total observations: 452
+
+. 
+. * Look at variables
+. describe
+
+Contains data from data/shrug-pca91-dta/pc91_pca_clean_pc91dist.dta
+ Observations:           452                  1991 Population Census Abstract
+    Variables:            59                  25 Nov 2024 12:24
+-------------------------------------------------------------------------------
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+pc91_state_id   str2    %2s                   
+pc91_district~d str2    %2s                   
+pc91_pca_area   double  %10.0g                Area
+pc91_pca_res_~e double  %10.0g                No. Of occupied residential
+                                                houses
+pc91_pca_no_hh  double  %10.0g                No. Of households
+pc91_pca_tot_p  double  %10.0g                Total population
+pc91_pca_tot_m  double  %10.0g                Total male population
+pc91_pca_tot_f  double  %10.0g                Total female population
+pc91_pca_m_06   double  %10.0g                Male population below age 7
+pc91_pca_f_06   double  %10.0g                Female population below age 7
+pc91_pca_p_06   double  %10.0g                Total population below age 7
+pc91_pca_m_sc   double  %10.0g                Male SC population
+pc91_pca_f_sc   double  %10.0g                Female SC population
+pc91_pca_p_sc   double  %10.0g                Total SC Population
+pc91_pca_m_st   double  %10.0g                Male ST population
+pc91_pca_f_st   double  %10.0g                Female ST Population
+pc91_pca_p_st   double  %10.0g                Total ST Population
+pc91_pca_m_lit  double  %10.0g                Male literates
+pc91_pca_f_lit  double  %10.0g                Female literates
+pc91_pca_p_lit  double  %10.0g                Total Literates
+pc91_pc~nwork_m double  %10.0g                Total main workers - Male
+pc91_pc~nwork_f double  %10.0g                Total main workers - Female
+pc91_pc~nwork_p double  %10.0g                Total main workers
+pc91_pca_m~cl_m double  %10.0g                Cultivators - Male
+pc91_pca_m~cl_f double  %10.0g                Cultivators - Female
+pc91_pca_m~cl_p double  %10.0g                Total cultivators
+pc91_pca_m~al_m double  %10.0g                Agricultural labourers - Male
+pc91_pca_m~al_f double  %10.0g                Agricultural labourers - Female
+pc91_pca_m~al_p double  %10.0g                Total agricultural laborers
+pc91_pca_ma~v_m double  %10.0g                Livestock,Forestry,Fishing and
+                                                allied activities, workers -
+                                                Male
+pc91_pca_ma~v_f double  %10.0g                Livestock,Forestry,Fishing etc.
+                                                And allied activities, workers
+                                                - Female
+pc91_pca_ma~v_p double  %10.0g                Total livestock workers
+pc91_pca_m~in_m double  %10.0g                Mining and Quarying, workers -
+                                                Male
+pc91_pca_m~in_f double  %10.0g                Mining and Quarying, workers -
+                                                Female
+pc91_pca_m~in_p double  %10.0g                Total mining and quarrying
+                                                workers
+pc91_pca_ma~h_m double  %10.0g                Manufacturing and processing in
+                                                household industry, workers -
+                                                Male
+pc91_pca_ma~h_f double  %10.0g                Manufacturing and Processing
+                                                household industry, workers -
+                                                Female
+pc91_pca_ma~h_p double  %10.0g                Total workers - Manufacturing and
+                                                Processing household industry
+pc91_pca_m~an_m double  %10.0g                Manufacturing and procesing in
+                                                other than HH industry workers
+                                                - Male
+pc91_pca_m~an_f double  %10.0g                Manufacturing and Processing
+                                                other than household industry
+                                                workers - Female
+pc91_pca_m~an_p double  %10.0g                Total workers - Manufacturing and
+                                                Processing (non-HH)
+pc91_pca_m~on_m double  %10.0g                Construction, workers - Male
+pc91_pca_m~on_f double  %10.0g                Construction, workers - Female
+pc91_pca_m~on_p double  %10.0g                Total construction workers
+pc91_pca_ma~e_m double  %10.0g                Trade and Commerce, workers -
+                                                Male
+pc91_pca_ma~e_f double  %10.0g                Trade and Commerce, workers -
+                                                Female
+pc91_pca_ma~e_p double  %10.0g                Total trade and commerce workers
+pc91_pca_ma~s_m double  %10.0g                Transport, Storage & workers -
+                                                Male
+pc91_pca_ma~s_f double  %10.0g                Transport, Storage & workers -
+                                                Female
+pc91_pca_ma~s_p double  %10.0g                Total transportation workers
+pc91_pca_ma~t_m double  %10.0g                Other services, workers - Male
+pc91_pca_ma~t_f double  %10.0g                Other services, workers - Female
+pc91_pca_ma~t_p double  %10.0g                Total other service workers
+pc91_pca_marg~m double  %10.0g                Marginal workers - Male
+pc91_pca_marg~f double  %10.0g                Marginal Workers - Female
+pc91_pca_marg~p double  %10.0g                Total marginal workers
+pc91_pca_non_~m double  %10.0g                Non-Workers - Male
+pc91_pca_non_~f double  %10.0g                Non-Workers - Female
+pc91_pca_non_~p double  %10.0g                Total non-workers
+-------------------------------------------------------------------------------
+Sorted by: 
+
+. 
+. * Look for district names and literacy
+. lookfor district
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+-------------------------------------------------------------------------------
+pc91_district~d str2    %2s                   
+
+. lookfor literacy
+
+. lookfor name
+
+. 
+. * Sample data
+. list in 1/10
+
+     +------------------------------------------------------------------+
+  1. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       01 | 570383.35 |   504090 |   508093 |  2318147 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1152344 |  1165803 |   196446 |   193725 |   390171 |   108149  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   108164 |   216313 |    67226 |    66831 |   134057 |   469707  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   228572 |   698279 |   642878 |   376973 |  1019851 |   223050  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |   110013 |   333063 |   211521 |   211421 |   422942 |    34898  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     6081 |    40979 |     1607 |      786 |     2393 |    23359  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    15176 |    38535 |    19088 |     4560 |    23648 |     5523  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |      392 |     5915 |    47017 |    12275 |    59292 |    15493  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      223 |    15716 |    61322 |    16046 |    77368 |     7498  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |    100109  |    107607  |    501968  |    688721   |   1190689   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  2. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       02 |  529032.6 |   455267 |   459902 |  2107412 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1053603 |  1053809 |   167661 |   166909 |   334570 |   111363  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   108712 |   220075 |    94716 |    94859 |   189575 |   406757  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   199249 |   606006 |   614689 |   343851 |   958540 |   239259  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |   128748 |   368007 |   159839 |   167715 |   327554 |    18420  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     2213 |    20633 |     2047 |      858 |     2905 |    22202  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |     9966 |    32168 |    33803 |     2585 |    36388 |     6498  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |      667 |     7165 |    50377 |    12472 |    62849 |    21681  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      399 |    22080 |    60563 |    18228 |    78791 |     6629  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     95337  |    101966  |    432285  |    614621   |   1046906   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  3. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       03 | 673389.96 |   716668 |   731870 |  3283918 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1662643 |  1621275 |   257302 |   253334 |   510636 |   131070  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   125848 |   256918 |   235723 |   232774 |   468497 |   788910  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   473319 |  1262229 |   927879 |   386371 |  1314250 |   308684  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |   168436 |   477120 |   169720 |   140425 |   310145 |    27850  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     2700 |    30550 |     4865 |     1320 |     6185 |    23213  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    11538 |    34751 |    80372 |     4769 |    85141 |    28596  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     4188 |    32784 |    79597 |    18286 |    97883 |    63696  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |     1575 |    65271 |   141286 |    33134 |   174420 |     7337  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     93968  |    101305  |    727427  |   1140936   |   1868363   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  4. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       04 | 675382.98 |   919796 |  1042831 |  4541031 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  2272875 |  2268156 |   371533 |   369235 |   740768 |   414038  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   412019 |   826057 |    88183 |    87709 |   175892 |  1051861  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   802487 |  1854348 |  1282602 |   388580 |  1671182 |   221826  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    27258 |   249084 |   568170 |   274095 |   842265 |    41275  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     1820 |    43095 |     2810 |     1079 |     3889 |    36973  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    17474 |    54447 |    80867 |     7089 |    87956 |    16504  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     1616 |    18120 |   121030 |    16572 |   137602 |    49734  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      726 |    50460 |   143413 |    40838 |   184251 |     7308  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     68774  |     76082  |    982965  |   1810802   |   2793767   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  5. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       05 | 674976.58 |   729748 |   796857 |  3481142 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1745708 |  1735434 |   274011 |   269548 |   543559 |   312105  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   306339 |   618444 |    41952 |    42300 |    84252 |   881368  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   690114 |  1571482 |  1005481 |   437759 |  1443240 |   199388  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    17300 |   216688 |   455214 |   340427 |   795641 |    21735  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     3056 |    24791 |     2096 |      776 |     2872 |    18099  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    13762 |    31861 |    65411 |     8739 |    74150 |    13178  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     1438 |    14616 |    92630 |    13602 |   106232 |    37997  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      633 |    38630 |    99733 |    38026 |   137759 |     6516  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     56755  |     63271  |    733711  |   1240920   |   1974631   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  6. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       06 | 817071.59 |   798247 |   851655 |  3698833 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1878789 |  1820044 |   287991 |   277652 |   565643 |   313277  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   299953 |   613230 |    47109 |    44658 |    91767 |   963182  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   702387 |  1665569 |  1067120 |   479924 |  1547044 |   214749  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    28573 |   243322 |   384944 |   366868 |   751812 |    26587  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     3557 |    30144 |     4688 |     2321 |     7009 |    24362  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    12549 |    36911 |    88304 |     7329 |    95633 |    22359  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     2580 |    24939 |   116297 |    16760 |   133057 |    80526  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |     1541 |    82067 |   104304 |    37846 |   142150 |     4479  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     49872  |     54351  |    807190  |   1290248   |   2097438   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  7. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       07 | 1123873.1 |   896769 |   939730 |  4106999 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  2084480 |  2022519 |   310346 |   300904 |   611250 |   293589  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   279818 |   573407 |    93636 |    87952 |   181588 |  1003130  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   617234 |  1620364 |  1187341 |   691611 |  1878952 |   294635  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    89718 |   384353 |   456296 |   511031 |   967327 |    20747  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     4575 |    25322 |     7050 |     3119 |    10169 |    14071  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |     8633 |    22704 |    84249 |    16302 |   100551 |    23700  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     1509 |    25209 |   116701 |    18258 |   134959 |    56063  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      805 |    56868 |   113829 |    37661 |   151490 |     7266  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     79588  |     86854  |    889873  |   1251320   |   2141193   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  8. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       08 | 1498151.1 |   587919 |   594207 |  2759166 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1400469 |  1358697 |   221563 |   214734 |   436297 |   281314  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   271326 |   552640 |    51044 |    47810 |    98854 |   626452  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   309596 |   936048 |   775382 |   499188 |  1274570 |   244267  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    93061 |   337328 |   296460 |   351794 |   648254 |    22544  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     4317 |    26861 |     2611 |     1518 |     4129 |    19730  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    12157 |    31887 |    35710 |     7256 |    42966 |    14366  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     1189 |    15555 |    52661 |     9181 |    61842 |    21269  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      362 |    21631 |    65764 |    18353 |    84117 |     4295  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     63198  |     67493  |    620792  |    796311   |   1417103   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+  9. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       09 | 1087573.4 |   543028 |   548166 |  2392260 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1208380 |  1183880 |   185768 |   174000 |   359768 |   264056  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   258763 |   522819 |   109986 |   104076 |   214062 |   597222  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   373588 |   970810 |   683513 |   341486 |  1024999 |   177935  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |    40043 |   217978 |   246671 |   241976 |   488647 |    25430  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     4071 |    29501 |     2390 |     1722 |     4112 |    20066  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |    10397 |    30463 |    36389 |     5322 |    41711 |    18136  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     1414 |    19550 |    56515 |    12931 |    69446 |    27523  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      488 |    28011 |    72458 |    23122 |    95580 |     6509  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     59817  |     66326  |    518358  |    782577   |   1300935   |
+     +------------------------------------------------------------------+
+
+     +------------------------------------------------------------------+
+ 10. | pc91_s~d | pc91_d~d | pc91_pc~a | pc91_p~e | pc91_p~h | pc~tot_p |
+     |       02 |       10 | 1179520.7 |   685355 |   691905 |  3259392 |
+     |----------+----------+--------------------------------------------|
+     | pc~tot_m | pc~tot_f | pc9~m_06 | pc9~f_06 | pc9~p_06 | pc9~m_sc  |
+     |  1657641 |  1601751 |   243999 |   236626 |   480625 |   305053  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~f_sc | pc9~p_sc | pc9~m_st | pc9~f_st | pc9~p_st | pc~m_lit  |
+     |   294158 |   599211 |    54067 |    50792 |   104859 |   885142  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc~f_lit | pc~p_lit | ~nwork_m | ~nwork_f | ~nwork_p | pc9~cl_m  |
+     |   497488 |  1382630 |   950809 |   449920 |  1400729 |   372889  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~cl_f | pc9~cl_p | pc9~al_m | pc9~al_f | pc9~al_p | pc91~v_m  |
+     |   155174 |   528063 |   260069 |   229974 |   490043 |    19955  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~v_f | pc91~v_p | pc9~in_m | pc9~in_f | pc9~in_p | pc91~h_m  |
+     |     8936 |    28891 |     4751 |      982 |     5733 |    23045  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~h_f | pc91~h_p | pc9~an_m | pc9~an_f | pc9~an_p | pc9~on_m  |
+     |     9288 |    32333 |    50378 |     7074 |    57452 |    17361  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc9~on_f | pc9~on_p | pc91~e_m | pc91~e_f | pc91~e_p | pc91~s_m  |
+     |     2167 |    19528 |    73215 |    12381 |    85596 |    34958  |
+     |----------+----------+----------+----------+----------+-----------|
+     | pc91~s_f | pc91~s_p | pc~_ot_m | pc~_ot_f | pc~_ot_p | ~gwork_m  |
+     |      518 |    35476 |    94188 |    23426 |   117614 |     5422  |
+     |------------------------------------------------------------------|
+     |  ~gwork_f  |  ~gwork_p  |  ~_work_m  |  ~_work_f   |  ~_work_p   |
+     |     90667  |     96089  |    701410  |   1061164   |   1762574   |
+     +------------------------------------------------------------------+
+
+. 
+. /*===========================================================================
+> ===
+> SAVE DISTRICT LISTS FOR REVIEW
+> =============================================================================
+> =*/
+. 
+. di _n(3) "{hline 80}"
+
+
+
+-------------------------------------------------------------------------------
+> -
+
+. di "CREATING DISTRICT NAME LISTS FOR MATCHING"
+CREATING DISTRICT NAME LISTS FOR MATCHING
+
+. di "{hline 80}" _n
+-------------------------------------------------------------------------------
+> -
+
+
+. 
+. * Extract NFHS-4 district list
+. use "data/IABR74DT/IABR74FL.DTA", clear
+
+. cap decode v024, gen(district_name_nfhs)
+
+. cap decode sstate, gen(state_name_nfhs)
+
+. cap keep district_name_nfhs state_name_nfhs v024 sstate
+
+. cap duplicates drop
+
+. cap count
+
+. di "NFHS-4 unique districts: " r(N)
+NFHS-4 unique districts: 1315617
+
+. cap save "data/temp_nfhs_districts.dta", replace
+
+. 
+. * Extract Census 1991 district list
+. use "data/pca_census91_st_dist.dta", clear
+(Primary Census Abstract: District Level (Census 1991))
+
+. cap keep *district* *state* *literacy* *name*
+
+. cap count
+
+. di "Census 1991 districts: " r(N)
+Census 1991 districts: 483
+
+. cap save "data/temp_census_districts.dta", replace
+
+. 
+. log close
+      name:  <unnamed>
+       log:  c:\Users\anasa\Desktop\Thesis_DPEP\results/01_explore_data.log
+  log type:  text
+ closed on:  10 Feb 2026, 02:20:20
+-------------------------------------------------------------------------------
